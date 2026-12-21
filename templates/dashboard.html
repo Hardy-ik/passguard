@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PassGuard Dashboard</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>Dashboard</h1><p><a href="/">Back</a> · Passwords are never stored.</p>
+<section><h2>Summary</h2>{% for r,c in counts %}<p>{{r}}: <b>{{c}}</b></p>{% else %}<p>No checks yet.</p>{% endfor %}</section>
+<section><h2>Recent checks</h2><table><tr><th>ID</th><th>Time</th><th>Length</th><th>Rating</th><th>Bits</th></tr>
+{% for row in rows %}<tr>{% for v in row %}<td>{{v}}</td>{% endfor %}</tr>{% endfor %}</table></section></body></html>

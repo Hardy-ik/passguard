@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PassGuard</title><link rel="stylesheet" href="/static/style.css"></head><body>
+<h1>🔐 PassGuard</h1><p>Check and create strong passwords. <a href="/dashboard">Dashboard</a></p>
+<section><h2>Strength checker</h2>
+<input id="pw" type="password" maxlength="128" placeholder="Type a sample password (not a real one)">
+<label><input type="checkbox" onchange="pw.type=this.checked?'text':'password'" id="show"> Show</label><br>
+<button onclick="check()">Check strength</button>
+<div id="out" hidden><h3 id="rating"></h3><meter id="bar" min="0" max="100" low="45" high="65" optimum="90"></meter>
+<p id="info"></p><ul id="tips"></ul></div></section>
+<section><h2>Password generator</h2>
+<label>Length <input id="len" type="range" min="8" max="64" value="16" oninput="lv.textContent=value"> <b id="lv">16</b></label><br>
+<label><input id="sym" type="checkbox" checked> Include symbols</label><br>
+<input id="gen" type="text" readonly aria-label="Generated password">
+<button onclick="make()">Generate</button> <button onclick="navigator.clipboard.writeText(gen.value)">Copy</button></section>
+<script>
+const $=id=>document.getElementById(id);
+async function check(){
+ if(!$('pw').value)return;
+ const r=await(await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})})).json();
+ $('out').hidden=false;$('rating').textContent=r.rating;$('bar').value=Math.min(r.entropy,100);
+ $('info').textContent=`Entropy estimate: ${r.entropy} bits. Estimated crack time: ${r.crack_time}.`;
+ $('tips').replaceChildren(...r.tips.map(t=>Object.assign(document.createElement('li'),{textContent:t})));
+}
+async function make(){
+ const r=await(await fetch(`/api/generate?length=${$('len').value}&symbols=${$('sym').checked?1:0}`)).json();
+ $('gen').value=r.password;
+}
+</script></body></html>
